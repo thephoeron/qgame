@@ -11,7 +11,7 @@
 
 (in-package :qgame-asd)
 
-(defparameter *qgame-version* "1.3.0")
+(defparameter *qgame-version* "1.3.1")
 
 (defsystem qgame
     :version #.*qgame-version*

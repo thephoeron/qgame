@@ -4,7 +4,7 @@
   "EXPORTS-ARE-THE-PUBLISHED-API")
  ("the version is a number" "packages.lisp" "#.qgame-asd::*qgame-version*" "130"
   "EXPORTS-ARE-DEFINED" "VERSION-MATCHES-THE-SYSTEM")
- ("the version isn't SemVer" "qgame.asd" "(defparameter *qgame-version* \"1.3.0\")" "(defparameter *qgame-version* \"1.3\")"
+ ("the version isn't SemVer" "qgame.asd" "(defparameter *qgame-version* \"1.3.1\")" "(defparameter *qgame-version* \"1.3\")"
   "VERSION-MATCHES-THE-SYSTEM")
  ("a dependency comes back" "qgame.asd" "    :serial t
     :components ((:file \"packages\")" "    :serial t
