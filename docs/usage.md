@@ -269,9 +269,8 @@ a program leaves:
 ```
 
 `(limited-oracle max-calls oracle-tt q1 ... qn out)` is an oracle that does
-nothing once the system has made `max-calls` calls. Spector used it to hold
-evolved programs to a budget of calls. Here the second call is over the limit
-of one, so the output qubit is flipped once:
+nothing once the system has made `max-calls` calls. Here the second call is
+over the limit of one, so the output qubit is flipped once:
 
 ```lisp
 (amplitudes-after '((limited-oracle 1 oracle-tt 0 1)
