@@ -8,7 +8,7 @@
 (in-package :qgame)
 
 ; for maximum reasonably safe speed
-(eval-when (compile)
+(eval-when (:compile-toplevel)
   (declaim (optimize (speed 3) (safety 1) (space 0) (debug 0))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -16,26 +16,36 @@
 
 (defclass quantum-system ()
   (;; the number of qubits in the system
-   (number-of-qubits :accessor number-of-qubits :initarg :number-of-qubits)
+   (number-of-qubits :accessor number-of-qubits :initarg :number-of-qubits
+                     :documentation "The number of qubits in the system.")
    ;; an array of amplitudes
-   (amplitudes :accessor amplitudes :initarg :amplitudes :initform nil)
+   (amplitudes :accessor amplitudes :initarg :amplitudes :initform nil
+               :documentation "A vector of the 2^N amplitudes, where qubit K is bit K of an amplitude's index.")
    ;; the probability for having reached this system in the first place
    (prior-probability :accessor prior-probability :initarg :prior-probability 
-                      :initform 1)
+                      :initform 1
+                      :documentation "The probability of having reached this system in the first place.")
    ;; the number of oracle calls that have been made in the history of this system
-   (oracle-count :accessor oracle-count :initarg :oracle-count :initform 0)
+   (oracle-count :accessor oracle-count :initarg :oracle-count :initform 0
+                 :documentation "The number of oracle calls made in the history of this system.")
    ;; a list of measurements and their results in the history of this system
    (measurement-history :accessor measurement-history :initarg :measurement-history
-                        :initform nil)
+                        :initform nil
+                        :documentation "A list of the measurements and their results in the history of this system.")
    ;; a list of all instructions executed in the history of this system
    (instruction-history :accessor instruction-history :initarg :instruction-history
-                        :initform nil)
+                        :initform nil
+                        :documentation "A list of all the instructions executed in the history of this system.")
    ;; the program yet to be executed by this system (if it hasn't yet terminated)
-   (program :accessor program :initarg :program :initform nil)
+   (program :accessor program :initarg :program :initform nil
+            :documentation "The program yet to be executed by this system, if it hasn't yet terminated.")
    ;; the following are just for convenience
-   (qubit-numbers :accessor qubit-numbers)         ;; all valid qubit indices
-   (amplitude-address :accessor amplitude-address) ;; used for looping through qubits
-   ))
+   (qubit-numbers :accessor qubit-numbers
+                  :documentation "All the valid qubit indices, from 0 up.")
+   (amplitude-address :accessor amplitude-address
+                      :documentation "An address register used for looping through qubits."))
+  (:documentation "A quantum system: a register of qubits with its amplitudes, the
+program it has yet to run, and the history of how it got here."))
 
 (defmethod initialize-instance :after ((qsys quantum-system) &rest args)
   "An initializer for quantum systems."
@@ -498,6 +508,8 @@ qubit."
 ;; top level functions
 
 (defvar *post-oracle-measurements*) ;*T*
+(setf (documentation '*post-oracle-measurements* 'variable)
+      "Unused by QGAME, and kept from Lee Spector's original sources.")
 
 (defun run-qsys (qsys)
   "Takes a quantum system and returns the list of quantum systems that
@@ -703,6 +715,9 @@ algorithm (evolved with lgp2) for a 4 item database on all four
 
 
 (defun test-evolved-and-or (&optional (debug 0))
+  "Tests an evolved program for the AND-OR problem: whether (f(00) OR f(01))
+AND (f(10) OR f(11)) holds for the oracle's function f of two bits, on all
+sixteen truth tables.  It measures in mid-run."
   (test-quantum-program 
    '((U2 2 -6.088543013651391 -34.36116964863836 -7.682902920850156 0.0013517818812377553)
      (U-THETA 2 94.46204015939107) 
