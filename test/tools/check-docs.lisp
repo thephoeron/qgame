@@ -121,7 +121,9 @@ are and a list of what is wrong."
                           (problem (check-notes form (and last notes))))
                      (incf count)
                      (when problem
-                       (push (format nil "~S ~A" form problem) wrong)))))))
+                       (push (let ((*print-pretty* nil))
+                               (format nil "~S ~A" form problem))
+                             wrong)))))))
     (values count (nreverse wrong))))
 
 (defun check-page (file)
