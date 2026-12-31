@@ -102,3 +102,13 @@ probabilities, oracle counts and measurement results, in the same order."
                                   (equal (elsewhere (third a)) (third b)))
                              (said a))
                      (expect (equal (elsewhere a) b) (said a))))))))
+
+(deftest function-objects-are-gates
+    (:suite names :claim "a function object at the head of a program form is called as a gate, as before")
+  (let ((systems (run-program (list (list #'hadamard 0)) 1)))
+    (expect (vector-close-p (vector *r* *r*) (qgame::amplitudes (first systems))))))
+
+(deftest atoms-are-no-instructions
+    (:suite names :claim "an element of a program that isn't a list is never taken for END or MEASURE")
+  (expect (= 2 (qgame::distance-to-next-unmatched-end '(end (end)))))
+  (expect (not (qgame::%instruction-p 'end 'end))))

@@ -4,7 +4,7 @@
   "EXPORTS-ARE-THE-PUBLISHED-API")
  ("the version is a number" "packages.lisp" "#.qgame-asd::*qgame-version*" "130"
   "EXPORTS-ARE-DEFINED" "VERSION-MATCHES-THE-SYSTEM")
- ("the version isn't SemVer" "qgame.asd" "(defparameter *qgame-version* \"1.3.1\")" "(defparameter *qgame-version* \"1.3\")"
+ ("the version isn't SemVer" "qgame.asd" "(defparameter *qgame-version* \"1.4.0\")" "(defparameter *qgame-version* \"1.3\")"
   "VERSION-MATCHES-THE-SYSTEM")
  ("a dependency comes back" "qgame.asd" "    :serial t
     :components ((:file \"packages\")" "    :serial t
@@ -150,4 +150,41 @@
  ("a bound *ALL-QUBITS* is ignored" "gate-compression.lisp" "(if (boundp '*all-qubits*)" "(if nil"
   "BOUND-ALL-QUBITS-ARE-USED")
  ("unknown forms aren't named" "gate-compression.lisp" "(t (error \"QGAME can't compress the form ~S.\" gate-form))" "(t nil)"
-  "UNKNOWN-FORMS-ARE-NOT-COMPRESSED"))
+  "UNKNOWN-FORMS-ARE-NOT-COMPRESSED")
+ ;; Names from any package
+ ("names aren't matched across packages" "qgame.lisp" "  (if (and (symbolp operator)
+           (not (fboundp operator)))" "  (if nil"
+  "PROGRAMS-RUN-FROM-ANY-PACKAGE" "BRANCHES-ARE-CUT-FROM-ANY-PACKAGE" "COMPRESSION-FROM-ANY-PACKAGE" "ORACLE-TABLES-FROM-ANY-PACKAGE")
+ ("a symbol's own function is overridden" "qgame.lisp" "  (if (and (symbolp operator)
+           (not (fboundp operator)))" "  (if (symbolp operator)"
+  "OWN-FUNCTIONS-ARE-KEPT")
+ ("ORACLE-TT is matched only in QGAME" "qgame.lisp" "(string= \"ORACLE-TT\" (symbol-name object))" "(eq object 'oracle-tt)"
+  "ORACLE-TABLES-FROM-ANY-PACKAGE")
+ ("LIMITED-ORACLE forms don't get the table" "qgame.lisp" "              (if (or (%instruction-p form 'oracle)
+                      (%instruction-p form 'limited-oracle))" "              (if (%instruction-p form 'oracle)"
+  "ORACLE-TABLES-FROM-ANY-PACKAGE")
+ ("every form gets the table" "qgame.lisp" "              (if (or (%instruction-p form 'oracle)" "              (if (or t (%instruction-p form 'oracle)"
+  "OWN-FUNCTIONS-ARE-KEPT")
+ ;; Repeated qubits
+ ("gates don't check for a repeated qubit" "qgame.lisp" "  (%check-distinct-qubits qubits)
+  (map-qubit-combinations" "  (map-qubit-combinations"
+  "REPEATED-QUBITS-ARE-REFUSED" "REPEATED-QUBITS-ARE-REFUSED-IN-PROGRAMS")
+ ("ORACLE counts before it checks" "qgame.lisp" "  (%check-distinct-qubits qubits)
+  (incf (oracle-count qsys))" "  (incf (oracle-count qsys))"
+  "REPEATED-QUBITS-ARE-REFUSED")
+ ("LIMITED-ORACLE doesn't check" "qgame.lisp" "  (%check-distinct-qubits qubits)
+  (if (< (oracle-count qsys) max-calls)" "  (if (< (oracle-count qsys) max-calls)"
+  "REPEATED-QUBITS-ARE-REFUSED")
+ ("compression doesn't check for a repeated qubit" "gate-compression.lisp" "  (%check-distinct-qubits targets)
+" ""
+  "REPEATED-QUBITS-ARE-REFUSED-IN-PROGRAMS")
+ ("the message doesn't say what is wrong" "qgame.lisp" "is named more than once in the qubits" "is wrong in the qubits"
+  "REPEATED-QUBITS-ARE-REFUSED")
+ ("function objects are taken for names" "qgame.lisp" "  (if (and (symbolp operator)
+           (not (fboundp operator)))" "  (if (and t
+           (not (fboundp operator)))"
+  "FUNCTION-OBJECTS-ARE-GATES")
+ ("an atom is read as a form" "qgame.lisp" "  (and (consp form)
+       (eq name" "  (and t
+       (eq name"
+  "ATOMS-ARE-NO-INSTRUCTIONS"))
