@@ -22,6 +22,28 @@
     :serial t
     :components ((:file "packages")
                  (:file "qgame")
-                 (:file "gate-compression")))
+                 (:file "gate-compression"))
+    :in-order-to ((test-op (test-op "qgame/test"))))
+
+(defsystem qgame/test
+    :version #.*qgame-version*
+    :author "Claude (Anthropic)"
+    :maintainer "\"the Phoeron\" Colin J.E. Lupton <sysop@thephoeron.com>"
+    :license "MIT"
+    :description "The tests of QGAME, for cl-falsify."
+    :depends-on (:qgame :cl-falsify)
+    :serial t
+    :components ((:module "test"
+                  :serial t
+                  :components ((:file "package")
+                               (:file "suite")
+                               (:file "api")
+                               (:file "gates")
+                               (:file "oracles")
+                               (:file "branching")
+                               (:file "algorithms")
+                               (:file "compression"))))
+    :perform (test-op (op c)
+               (uiop:symbol-call '#:cl-falsify '#:test-system "QGAME/TEST:ALL")))
 
 ;; EOF
