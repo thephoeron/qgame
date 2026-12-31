@@ -1,6 +1,6 @@
 ;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: QGAME; Base: 10 -*- file: qgame.asd
 
-;;;; Copyright (c) 2013 "the Phoeron" Colin J.E. Lupton <//thephoeron.com>
+;;;; Copyright (c) 2013-2026 "the Phoeron" Colin J.E. Lupton <//thephoeron.com>
 ;;;; See LICENSE for additional information.
 
 (in-package :cl-user)
@@ -20,10 +20,6 @@
     :license "MIT"
     :description "QGAME: Quantum Gate and Measurement Emulator, a quantum computer simulator in Common Lisp"
     :serial t
-    :depends-on (:gsll
-                 :cl-ppcre
-                 :cl-fad
-                 :ltk)
     :components ((:file "packages")
                  (:file "qgame")
                  (:file "gate-compression")))
