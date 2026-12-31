@@ -121,3 +121,23 @@ the published definition."
   (let ((matrix (full-matrix '(qnot 1) 2)))
     (expect (vector-close-p (basis-state 2 2)
                             (final-amplitudes (list (list 'matrix-gate matrix '((qnot 1)))) 2) 0))))
+
+(deftest bound-all-qubits-are-used
+    (:suite compression :claim "a MATRIX-GATE form uses *ALL-QUBITS* when a program has bound it, as Spector's original did")
+  (let ((matrix (full-matrix '(qnot 1) 2))
+        (qgame::*all-qubits* '(0 1)))
+    (expect (vector-close-p (basis-state 2 2)
+                            (final-amplitudes (list (list 'matrix-gate matrix '((qnot 1)))) 2) 0)))
+  ;; Bound to the qubits in the other order, the same matrix acts on qubit 0.
+  (let ((matrix (full-matrix '(qnot 1) 2))
+        (qgame::*all-qubits* '(1 0)))
+    (expect (vector-close-p (basis-state 2 1)
+                            (final-amplitudes (list (list 'matrix-gate matrix '((qnot 1)))) 2) 0))))
+
+(deftest unknown-forms-are-not-compressed
+    (:suite compression :claim "compressing a form that QGAME doesn't know signals an error that names the form")
+  (let ((qgame::*number-of-qubits* 1))
+    (expect-signals error (qgame::compress-gates '((hadamard 0) (no-such-gate 0))))
+    (expect (search "NO-SUCH-GATE"
+                    (handler-case (progn (qgame::compress-gates '((hadamard 0) (no-such-gate 0))) "")
+                      (error (condition) (princ-to-string condition)))))))

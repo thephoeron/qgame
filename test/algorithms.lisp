@@ -67,8 +67,10 @@
         (qgame::test-evolved-and-or)
       (expect (= 0 misses))
       (expect (< max-error 0.48))
-      (expect (< average-error max-error))
-      (expect (<= average-oracles max-oracles 1.000001)))))
+      ;; on CLISP these are single floats, so the average may round above the maximum
+      (expect (<= average-error (+ max-error 1d-6)))
+      (expect (<= average-oracles (+ max-oracles 1d-6)))
+      (expect (<= max-oracles 1.000001)))))
 
 (defun teleportation (theta)
   "A program that prepares qubit 0 with U-THETA of THETA and teleports it to qubit 2."
