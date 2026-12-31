@@ -1,6 +1,6 @@
 ;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: QGAME; Base: 10 -*- file: packages.lisp
 
-;;;; Copyright (c) 2013 "the Phoeron" Colin J.E. Lupton <//thephoeron.com>
+;;;; Copyright (c) 2013-2026 "the Phoeron" Colin J.E. Lupton <//thephoeron.com>
 ;;;; See LICENSE for additional information.
 
 (in-package :cl-user)
@@ -15,6 +15,7 @@
 
 ;; see asdf system definition
 (defvar qgame:*qgame-version*
-  #.qgame-asd::*qgame-version*)
+  #.qgame-asd::*qgame-version*
+  "The version of QGAME, a string, as its ASDF system gives it.")
 
 ;; EOF

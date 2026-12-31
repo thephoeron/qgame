@@ -8,7 +8,7 @@
 (in-package :qgame)
 
 ; for maximum reasonably safe speed
-(eval-when (compile)
+(eval-when (:compile-toplevel)
   (declaim (optimize (speed 3) (safety 1) (space 0) (debug 0))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -16,26 +16,36 @@
 
 (defclass quantum-system ()
   (;; the number of qubits in the system
-   (number-of-qubits :accessor number-of-qubits :initarg :number-of-qubits)
+   (number-of-qubits :accessor number-of-qubits :initarg :number-of-qubits
+                     :documentation "The number of qubits in the system.")
    ;; an array of amplitudes
-   (amplitudes :accessor amplitudes :initarg :amplitudes :initform nil)
+   (amplitudes :accessor amplitudes :initarg :amplitudes :initform nil
+               :documentation "A vector of the 2^N amplitudes, where qubit K is bit K of an amplitude's index.")
    ;; the probability for having reached this system in the first place
    (prior-probability :accessor prior-probability :initarg :prior-probability 
-                      :initform 1)
+                      :initform 1
+                      :documentation "The probability of having reached this system in the first place.")
    ;; the number of oracle calls that have been made in the history of this system
-   (oracle-count :accessor oracle-count :initarg :oracle-count :initform 0)
+   (oracle-count :accessor oracle-count :initarg :oracle-count :initform 0
+                 :documentation "The number of oracle calls made in the history of this system.")
    ;; a list of measurements and their results in the history of this system
    (measurement-history :accessor measurement-history :initarg :measurement-history
-                        :initform nil)
+                        :initform nil
+                        :documentation "A list of the measurements and their results in the history of this system.")
    ;; a list of all instructions executed in the history of this system
    (instruction-history :accessor instruction-history :initarg :instruction-history
-                        :initform nil)
+                        :initform nil
+                        :documentation "A list of all the instructions executed in the history of this system.")
    ;; the program yet to be executed by this system (if it hasn't yet terminated)
-   (program :accessor program :initarg :program :initform nil)
+   (program :accessor program :initarg :program :initform nil
+            :documentation "The program yet to be executed by this system, if it hasn't yet terminated.")
    ;; the following are just for convenience
-   (qubit-numbers :accessor qubit-numbers)         ;; all valid qubit indices
-   (amplitude-address :accessor amplitude-address) ;; used for looping through qubits
-   ))
+   (qubit-numbers :accessor qubit-numbers
+                  :documentation "All the valid qubit indices, from 0 up.")
+   (amplitude-address :accessor amplitude-address
+                      :documentation "An address register used for looping through qubits."))
+  (:documentation "A quantum system: a register of qubits with its amplitudes, the
+program it has yet to run, and the history of how it got here."))
 
 (defmethod initialize-instance :after ((qsys quantum-system) &rest args)
   "An initializer for quantum systems."
@@ -56,6 +66,52 @@
     ;; initialize address register for amplitudes
     (setf (amplitude-address qsys)
           (make-array num-qubits :initial-element 0))))
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; the names of instructions, from any package
+
+(defparameter *instruction-names*
+  '(qnot cnot srn nand hadamard u-theta cphase-old cphase u2 swap
+    oracle limited-oracle printamps insp end measure halt matrix-gate)
+  "QGAME's own symbols for the instructions of a quantum program.")
+
+(defun %resolve-instruction (operator)
+  "Returns the instruction that OPERATOR, the first element of a program form,
+names.  A symbol from another package that has no global function definition
+of its own names QGAME's instruction of the same name, so that programs can
+be written in any package; any other operator is returned as it is."
+  (if (and (symbolp operator)
+           (not (fboundp operator)))
+      (or (find (symbol-name operator) *instruction-names*
+                :key #'symbol-name :test #'string=)
+          operator)
+      operator))
+
+(defun %instruction-p (form name)
+  "True when the program FORM is the instruction NAME, a symbol of QGAME's."
+  (and (consp form)
+       (eq name (%resolve-instruction (first form)))))
+
+(defun %oracle-table-marker-p (object)
+  "True when OBJECT is a symbol named ORACLE-TT, in any package."
+  (and (symbolp object)
+       (string= "ORACLE-TT" (symbol-name object))))
+
+(defun %substitute-oracle-tables (program oracle-tt)
+  "Returns PROGRAM with ORACLE-TT in place of each ORACLE-TT symbol, of any
+package, among the arguments of its ORACLE and LIMITED-ORACLE forms."
+  (mapcar #'(lambda (form)
+              (if (or (%instruction-p form 'oracle)
+                      (%instruction-p form 'limited-oracle))
+                (cons (first form)
+                      (mapcar #'(lambda (argument)
+                                  (if (%oracle-table-marker-p argument)
+                                    oracle-tt
+                                    argument))
+                              (rest form)))
+                form))
+          program))
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -128,8 +184,18 @@ varying the listed qubits, with the right-most qubit varying the fastest."
        (setq column (cdr column)))
    qubits-to-vary))
 
+(defun %check-distinct-qubits (qubits)
+  "Signals an error when a qubit appears more than once in QUBITS, the qubits
+of one gate, since a gate can't act on one qubit as two."
+  (loop for (qubit . later) on qubits
+        when (member qubit later)
+          do (error "QGAME: qubit ~S is named more than once in the qubits ~S of one gate."
+                    qubit qubits)))
+
 (defun apply-operator (qsys operator qubits)
-  "Applies the given matrix-form operator to the given qubits."
+  "Applies the given matrix-form operator to the given qubits.  Signals an
+error, and changes nothing, when a qubit is named more than once."
+  (%check-distinct-qubits qubits)
   (map-qubit-combinations
    qsys
    #'(lambda ()
@@ -208,7 +274,9 @@ given tt-right-column as the right column of its truth table."
 
 (defun oracle (qsys tt-right-column &rest qubits)
   "Applies the oracle operator built from tt-right-column, which
-is the right column of the corresponding truth table."
+is the right column of the corresponding truth table.  Signals an error,
+and changes nothing, when a qubit is named more than once."
+  (%check-distinct-qubits qubits)
   (incf (oracle-count qsys))
   (apply-operator
    qsys
@@ -218,7 +286,10 @@ is the right column of the corresponding truth table."
 (defun limited-oracle (qsys max-calls tt-right-column &rest qubits)
   "If (oracle-count qsys) is less than max-calls then this applies 
 the oracle operator built from tt-right-column, which is the right 
-column of the corresponding truth table. Otherwise this does nothing."
+column of the corresponding truth table. Otherwise this does nothing.
+Either way it signals an error, and changes nothing, when a qubit is named
+more than once."
+  (%check-distinct-qubits qubits)
   (if (< (oracle-count qsys) max-calls)
     (progn (incf (oracle-count qsys))
            (apply-operator
@@ -381,7 +452,7 @@ in a quantum program in any other context."
 the number of instructions to the next unmatched (end) (counting the (end))."
   (if (null list) 
     0
-    (if (eq (caar list) 'end)
+    (if (%instruction-p (car list) 'end)
       (if (zerop num-measures)
         (+ 1 distance-so-far)
         (if (oddp num-ends) ;; then this one closes a measure
@@ -391,7 +462,7 @@ the number of instructions to the next unmatched (end) (counting the (end))."
           (distance-to-next-unmatched-end (cdr list)
                                           num-measures (+ num-ends 1) 
                                           (+ 1 distance-so-far))))
-      (if (eq (caar list) 'measure)
+      (if (%instruction-p (car list) 'measure)
         (distance-to-next-unmatched-end (cdr list)
                                         (+ num-measures 1) num-ends
                                         (+ 1 distance-so-far))
@@ -498,6 +569,8 @@ qubit."
 ;; top level functions
 
 (defvar *post-oracle-measurements*) ;*T*
+(setf (documentation '*post-oracle-measurements* 'variable)
+      "Unused by QGAME, and kept from Lee Spector's original sources.")
 
 (defun run-qsys (qsys)
   "Takes a quantum system and returns the list of quantum systems that
@@ -508,9 +581,9 @@ results from the execution of its program."
     (let ((instruction (first (program qsys))))
       (setf (instruction-history qsys)
             (append (instruction-history qsys) (list instruction)))
-      (if (eq (first instruction) 'halt)
+      (if (%instruction-p instruction 'halt)
         (list qsys)
-        (if (eq (first instruction) 'measure)
+        (if (%instruction-p instruction 'measure)
           ;; it's a measurement so split state and return list of results
           (let* ((measurement-qubit (second instruction))
                  (probabilities (qc-output-probabilities qsys (list measurement-qubit))))
@@ -542,7 +615,8 @@ results from the execution of its program."
                           :instruction-history (instruction-history qsys)
                           :program (without-if-branch (rest (program qsys))))))))
           (let ((resulting-sys
-                 (apply (first instruction) (cons qsys (rest instruction)))))
+                 (apply (%resolve-instruction (first instruction))
+                        (cons qsys (rest instruction)))))
             (setf (program resulting-sys) (rest (program resulting-sys)))
             (run-qsys resulting-sys)))))))
            
@@ -550,10 +624,13 @@ results from the execution of its program."
 (defun execute-quantum-program (pgm num-qubits &optional (oracle-tt nil))
   "Executes the provide quantum program with the specified number of qubits
 and the provided oracle truth table, returning a list of the resulting
-quantum systems."
+quantum systems.  The program's instructions, and the ORACLE-TT in its oracle
+forms, may be symbols of any package."
   (run-qsys (make-instance 'quantum-system
               :number-of-qubits num-qubits
-              :program (subst oracle-tt 'ORACLE-TT pgm))))
+              :program (%substitute-oracle-tables
+                        (subst oracle-tt 'ORACLE-TT pgm)
+                        oracle-tt))))
 
 
 (defun test-quantum-program (pgm &key num-qubits cases final-measurement-qubits
@@ -703,6 +780,9 @@ algorithm (evolved with lgp2) for a 4 item database on all four
 
 
 (defun test-evolved-and-or (&optional (debug 0))
+  "Tests an evolved program for the AND-OR problem: whether (f(00) OR f(01))
+AND (f(10) OR f(11)) holds for the oracle's function f of two bits, on all
+sixteen truth tables.  It measures in mid-run."
   (test-quantum-program 
    '((U2 2 -6.088543013651391 -34.36116964863836 -7.682902920850156 0.0013517818812377553)
      (U-THETA 2 94.46204015939107) 

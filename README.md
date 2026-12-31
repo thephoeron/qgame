@@ -1,14 +1,13 @@
 # QGAME
 
 [![DOI](https://zenodo.org/badge/15455903.svg)](https://zenodo.org/badge/latestdoi/15455903)
-[![Quicklisp](http://quickdocs.org/badge/qgame.svg)](http://quickdocs.org/qgame/)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 Lee Spector's QGAME: Quantum Gate and Measurement Emulator, a quantum computer simulator
 
 Unofficial Fork from http://faculty.hampshire.edu/lspector/qgame.html
 
-Updated for SBCL and ASDF/Quicklisp. Port of GUI to Qtools/CommonQt for next release.
+Updated for ASDF and portable Common Lisp, and tested on eight implementations.
 
 ## Introduction
 
@@ -20,18 +19,59 @@ QGAME is based on the "quantum gate array" model of quantum computation, in whic
 
 ## Documentation
 
-Documentation is available at: http://thephoeron.viewdocs.io/qgame
+The documentation is in [docs/index.md](docs/index.md).
 
 ## Usage
 
-Clone this project into `~/quicklisp/local-projects/`.
+QGAME isn't in Quicklisp. Clone this project into `~/quicklisp/local-projects/`, then:
 
-## System Requirements
+```lisp
+(ql:quickload "qgame")
+```
 
-* SBCL 1.1.7+
-* Quicklisp
-* Qtools
+QGAME depends on nothing outside Common Lisp. The file `gui.lisp` is Lee Spector's original graphical interface for Macintosh Common Lisp, kept for reference; the system doesn't load it.
+
+A program can be written in any package: its instructions match QGAME's by name, unless a symbol has a function of its own, which it then calls.
+
+```lisp
+(qgame:execute-quantum-program '((hadamard 0) (cnot 0 1)) 2)
+```
+
+A gate that names one qubit twice signals an error and changes nothing.
+
+## Tests
+
+The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), from Quicklisp:
+
+```lisp
+(ql:quickload "qgame/test")
+(asdf:test-system "qgame")
+```
+
+They check each gate against its published matrix, the order of the qubits, oracles, measurement and branching against the Born rule, the algorithms of Deutsch and Jozsa, Grover and teleportation, Lee Spector's own examples, programs written in another package, and gate compression. On SBCL they reach every branch of QGAME's code. `test/tools/coverage.lisp` writes the coverage report, and `test/tools/deliberate-breaks.lisp` checks that the tests catch each of a list of deliberate faults.
+
+GitHub Actions runs them on Linux for every push and pull request that changes Lisp source, a system definition or the CI, each Lisp from its most recent binary release:
+
+| Implementation | Version | Result |
+|---|---|---|
+| SBCL | 2.7.0 | passes (61 tests) |
+| Clozure CL | 1.14 | passes (60 tests) |
+| ECL | 21.2.1 (Ubuntu 24.04) | passes (60 tests) |
+| ABCL | 1.9.2 | passes (60 tests) |
+| Clasp | nightly 3.0.1-432 (Ubuntu 24.04) | passes (60 tests) |
+| CLISP | 2.49.93+ (Ubuntu 24.04) | passes (60 tests) |
+| CMUCL | 21f | passes (60 tests) |
+| LispWorks | 8.1.2, on Windows | passes (60 tests) |
+
+One test, of the documentation of each slot, runs on SBCL only. Only SBCL decides whether a run passes; each implementation shows its own result. Continuous integration doesn't cover LispWorks, whose tests were run by hand on 2026-12-31. On CLISP, a program whose angles are single floats is computed in single floats, since CLISP's float contagion goes to the less precise format by default.
 
 ## License
 
-Copyright &copy; 2000&ndash;2017, the Authors and contributors. Released under the MIT License. See `qgame/LICENSE` for more information.
+Copyright &copy; 1999&ndash;2026, the Authors and contributors. Released under the MIT License. See `qgame/LICENSE` for more information.
+
+## Authors
+
+- Lee Spector, the original author of QGAME
+- ["the Phoeron" Colin J.E. Lupton](https://github.com/thephoeron), maintainer of this fork
+
+The test suite, the CI and the 2026 maintenance were written by Claude (Anthropic), directed by Colin J.E. Lupton.

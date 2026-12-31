@@ -41,14 +41,31 @@
 ;   (declaim (optimize (speed 2) (safety 1) (space 1) (debug 3))))
 
 ; for maximum reasonably safe speed
-(eval-when (compile)
+(eval-when (:compile-toplevel)
   (declaim (optimize (speed 3) (safety 1) (space 0) (debug 0))))
 
-(defparameter *max-depth-for-compression* 5)
-(defparameter *max-depth-for-history* 5)
-(defparameter *uncompressible* (list 'oracle 'limited-oracle 'measure 'end 'halt))
+(defparameter *max-depth-for-compression* 5
+  "Gate sequences nested deeper than this are left uncompressed.")
+
+(defparameter *max-depth-for-history* 5
+  "Histories nested deeper than this are replaced by TOO-DEEP.")
+
+(defparameter *uncompressible*
+  (list 'oracle 'limited-oracle 'measure 'end 'halt 'printamps 'insp)
+  "The names of the program forms that are never compressed into a MATRIX-GATE
+form: oracles, the forms of measurement and branching, and those that print or
+inspect a system.")
+
 (defvar *NUMBER-OF-QUBITS*)
+(setf (documentation '*number-of-qubits* 'variable)
+      "The number of qubits of the system for which programs are compressed.  It
+has to be set before any compression.")
+
 (defvar *ALL-QUBITS*)
+(setf (documentation '*all-qubits* 'variable)
+      "When bound, the qubits that a MATRIX-GATE form applies its matrix to, as a
+list from 0 up.  When unbound, a MATRIX-GATE form uses all the qubits of the
+system that runs it.")
 
 (defun matrix-matrix-multiply (matrix1 matrix2)
   "Returns the result of multiplying (matrix1 X matrix2), where all
@@ -70,7 +87,9 @@ matrices are implemented as square arrays."
   "Expands the operator matrix gate to a full matrix for operating
 on a system of *number-of-qubits* qubits, with the operator being applied
 to the qubits specified in targets. Written by Lee Spector, 1999.
-Targets reversal added Sept 8, 1999."
+Targets reversal added Sept 8, 1999.  Signals an error when a target is
+named more than once."
+  (%check-distinct-qubits targets)
   (let* ((targets (reverse targets))
          (m-size (expt 2 *number-of-qubits*))
          (m (make-array (list m-size m-size)))
@@ -112,7 +131,7 @@ Written by Lee Spector, 1999."
 (defun expand-gate-form (gate-form)
   "Returns the expanded matrix corresponding to the provided
 gate-form, which should conform to the QGAME interface syntax."
-  (case (first gate-form)
+  (case (%resolve-instruction (first gate-form))
     (qnot (expand-matrix #2A((0 1) (1 0)) (cdr gate-form)))
     (cnot (expand-matrix #2A((1 0 0 0)
                              (0 1 0 0)
@@ -164,19 +183,32 @@ gate-form, which should conform to the QGAME interface syntax."
                                 (list (* (exp (* i (+ phi (- psi) alpha))) (sin theta))
                                       (* (exp (* i (+ phi psi alpha))) (cos theta))))))
                        (list (second gate-form))))
-    (matrix-gate (second gate-form))))
+    (nand (expand-matrix (binary-operator-matrix '(1 1 1 0)) (cdr gate-form)))
+    (cphase-old (expand-matrix (let ((alpha (coerce-to-long-float (fourth gate-form))))
+                                 (make-array '(4 4)
+                                             :initial-contents
+                                             (list (list 1 0 0 0)
+                                                   (list 0 1 0 0)
+                                                   (list 0 0 0 (exp (* (sqrt -1) alpha)))
+                                                   (list 0 0 (exp (- (* (sqrt -1) alpha))) 0))))
+                               (list (second gate-form) (third gate-form))))
+    (matrix-gate (second gate-form))
+    (t (error "QGAME can't compress the form ~S." gate-form))))
 
 (defun matrix-gate (qsys matrix history)
   "Implements the MATRIX-GATE gate form; applies the given matrix to
-the given quantum system."
+the given quantum system.  The matrix acts on *ALL-QUBITS* when that is bound,
+and otherwise on all the qubits of QSYS."
   (declare (ignore history))
   (apply-operator qsys
                   matrix
-                  (reverse *All-Qubits*)))
+                  (reverse (if (boundp '*all-qubits*)
+                               *all-qubits*
+                               (qubit-numbers qsys)))))
 
 (defun max-depth (tree)
   "Returns the maximum depth of the given tree."
-  (if (not (listp tree))
+  (if (atom tree)
     0
     (1+ (apply #'max (mapcar #'max-depth tree)))))
         
@@ -187,7 +219,7 @@ returns TOO-DEEP if the depth is greater than *max-depth-for-history*."
   (if (> (max-depth gate-sequence) *max-depth-for-history*)
     'too-deep
     (mapcar #'(lambda (gate-form)
-                (if (eq (car gate-form) 'matrix-gate)
+                (if (%instruction-p gate-form 'matrix-gate)
                   (list 'compressed (third gate-form))
                   gate-form))
             gate-sequence)))
@@ -241,7 +273,7 @@ single-gate sequences unchanged."
          (if pending
            (compress-compressible-gate-sequence pending)
            nil))
-        ((member (caar program) *uncompressible*)
+        ((member (%resolve-instruction (caar program)) *uncompressible*)
          (if pending
            (append (compress-compressible-gate-sequence pending)
                    (cons (car program) (compress-gates (cdr program))))
@@ -258,7 +290,7 @@ into MATRIX-GATE forms."
          (if pending
            (thoroughly-compress-compressible-gate-sequence pending)
            nil))
-        ((member (caar program) *uncompressible*)
+        ((member (%resolve-instruction (caar program)) *uncompressible*)
          (if pending
            (append (thoroughly-compress-compressible-gate-sequence pending)
                    (cons (car program) (thoroughly-compress-gates (cdr program))))
