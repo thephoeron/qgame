@@ -154,7 +154,53 @@ their matrix expressions.
 (INSP)
   -- causes the inspector to be invoked on the executing quantum system
 
-See the comment at the bottom of this file for some examples.
+(MATRIX-GATE <matrix> <history>)
+  -- applies the square matrix, of size 2^n for a system of n qubits, to the
+     whole system; COMPRESS-GATES writes these forms (see below), and the
+     history is only a record of the gates that the matrix replaces
+
+See the examples at the end of this page.
+
+QUBITS, PACKAGES AND PRECISION
+------------------------------
+
+Qubit k is bit k of an amplitude's index, so qubit 0 is the least significant
+bit. A gate that takes several qubits treats the first one named as the most
+significant bit of its own matrix: in (CNOT 1 0), qubit 1 is the control.
+
+The instructions of a program, and the symbol ORACLE-TT, are symbols of the
+QGAME package, so write programs in that package or with QGAME:: before each
+name.
+
+Give gates long floats for their angles, as Spector's own notes advise, to
+avoid rounding errors. On CLISP, whose float contagion goes to the less
+precise format by default, an angle that is a single float makes the whole
+computation single precision.
+
+GATE COMPRESSION
+----------------
+
+The file gate-compression.lisp, also Lee Spector's, adds the MATRIX-GATE form
+and functions that turn a run of gates into one MATRIX-GATE form, whose matrix
+is the product of the gates' matrices. Bind QGAME::*NUMBER-OF-QUBITS* to the
+number of qubits first.
+
+- QGAME::COMPRESS-GATES replaces each run of two or more gates with one
+  MATRIX-GATE form, and leaves single gates alone.
+- QGAME::THOROUGHLY-COMPRESS-GATES compresses single gates too.
+- Oracles, measurements and their ENDs, HALT, PRINTAMPS and INSP are never
+  compressed, and stay where they are.
+- A run whose product isn't unitary to within 1e-10, as QGAME::CHECK-UNITARITY
+  measures it, is left uncompressed, and so is a run nested deeper than
+  QGAME::*MAX-DEPTH-FOR-COMPRESSION*.
+- A MATRIX-GATE form acts on all the qubits of the system that runs it, or on
+  QGAME::*ALL-QUBITS* when a program has bound that variable.
+
+```lisp
+(in-package :qgame)
+(let ((*number-of-qubits* 2))
+  (compress-gates '((hadamard 0) (cnot 0 1) (measure 1) (end) (end))))
+```
 
 
 VERSION HISTORY
@@ -183,7 +229,7 @@ EXAMPLES
 
 To run each example evaluate the relevant definition and then call the function
 with or without a debugging argument (which should be 0 for no debugging info,
-1 for a little debugging info, and 1 for a lot of debugging info). For example,
+1 for a little debugging info, and 2 for a lot of debugging info). For example,
 after evaluating the test-herbs-grover function definition you could try the
 following calls:
 
