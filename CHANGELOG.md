@@ -1,10 +1,23 @@
 # Changelog
 
 QGAME follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). This
-log starts with 1.3.1; the history of Lee Spector's own versions is in
+log starts with 1.4.0; the history of Lee Spector's own versions is in
 [docs/index.md](docs/index.md).
 
-## 1.3.1
+## 1.4.0
+
+### Added
+
+- A program can be written in any package. Its instructions, `MEASURE`,
+  `END`, `HALT` and the `ORACLE-TT` of its oracle forms match QGAME's by
+  name, as they did in Spector's original, which had no package. A symbol that
+  has a function of its own still calls it, so every program that ran before
+  gives the same result. Gate compression matches names the same way. No
+  symbol is exported.
+- A gate that names one qubit twice, `ORACLE` and `LIMITED-ORACLE` included,
+  signals an error before it changes anything, and so does compressing one.
+  Such a gate used to give a wrong state without a word. The error is a plain
+  `ERROR` whose message names the qubit.
 
 ### Fixed
 
@@ -27,7 +40,7 @@ log starts with 1.3.1; the history of Lee Spector's own versions is in
 - `EVAL-WHEN` uses the standard situation `:COMPILE-TOPLEVEL` in place of
   the deprecated `COMPILE`.
 - The documentation describes the `MATRIX-GATE` form, gate compression, the
-  order of qubits and the package of a program's instructions.
+  order of qubits, programs in other packages and repeated qubits.
 - The README says how to load and test QGAME, which implementations CI tests,
   and that QGAME isn't in Quicklisp; the Quicklisp badge is gone.
 
@@ -35,6 +48,6 @@ log starts with 1.3.1; the history of Lee Spector's own versions is in
 
 - Docstrings for `QUANTUM-SYSTEM`, each of its slots, and every variable and
   function that had none.
-- A test suite of 52 cl-falsify tests (`qgame/test`), with a coverage script
+- A test suite of 61 cl-falsify tests (`qgame/test`), with a coverage script
   and a list of deliberate faults that the tests have to catch.
 - GitHub Actions CI on SBCL, Clozure CL, ECL, ABCL, Clasp, CLISP and CMUCL.
