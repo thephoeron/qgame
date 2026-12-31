@@ -74,7 +74,9 @@
  ("ORACLE isn't counted" "qgame.lisp" "  (incf (oracle-count qsys))
   (apply-operator" "  (apply-operator"
   "ORACLE-FLIPS-THE-OUTPUT-WHERE-THE-TABLE-SAYS-1" "ORACLE-CALLS-ADD-UP" "EXPECTED-ORACLES-WEIGHS-BY-PROBABILITY" "GROVER-FINDS-THE-MARKED-ITEM")
- ("ORACLE-TT isn't replaced" "qgame.lisp" ":program (subst oracle-tt 'ORACLE-TT pgm)" ":program pgm"
+ ("ORACLE-TT isn't replaced" "qgame.lisp" ":program (%substitute-oracle-tables
+                        (subst oracle-tt 'ORACLE-TT pgm)
+                        oracle-tt)" ":program pgm"
   "ORACLE-TT-IS-REPLACED" "DEUTSCH-JOZSA")
  ("LIMITED-ORACLE allows one call too many" "qgame.lisp" "(if (< (oracle-count qsys) max-calls)" "(if (<= (oracle-count qsys) max-calls)"
   "LIMITED-ORACLE-STOPS-AT-ITS-LIMIT" "ORACLE-CALLS-ADD-UP")
@@ -102,7 +104,7 @@
   "BRANCHES-RUN-THEIR-OWN-CODE")
  ("impossible branches run on" "qgame.lisp" "          (zerop (prior-probability qsys)))" "          nil)"
   "IMPOSSIBLE-BRANCH-STOPS")
- ("HALT is run as a gate" "qgame.lisp" "      (if (eq (first instruction) 'halt)" "      (if nil"
+ ("HALT is run as a gate" "qgame.lisp" "      (if (%instruction-p instruction 'halt)" "      (if nil"
   "HALT-STOPS-A-SYSTEM" "SPECTORS-EXAMPLES-PASS")
  ("END flips qubit 0" "qgame.lisp" "  qsys)
 
