@@ -41,6 +41,7 @@
                                (:file "gates")
                                (:file "oracles")
                                (:file "branching")
+                               (:file "names")
                                (:file "algorithms")
                                (:file "compression"))))
     :perform (test-op (op c)

@@ -129,7 +129,7 @@ Written by Lee Spector, 1999."
 (defun expand-gate-form (gate-form)
   "Returns the expanded matrix corresponding to the provided
 gate-form, which should conform to the QGAME interface syntax."
-  (case (first gate-form)
+  (case (%resolve-instruction (first gate-form))
     (qnot (expand-matrix #2A((0 1) (1 0)) (cdr gate-form)))
     (cnot (expand-matrix #2A((1 0 0 0)
                              (0 1 0 0)
@@ -217,7 +217,7 @@ returns TOO-DEEP if the depth is greater than *max-depth-for-history*."
   (if (> (max-depth gate-sequence) *max-depth-for-history*)
     'too-deep
     (mapcar #'(lambda (gate-form)
-                (if (eq (car gate-form) 'matrix-gate)
+                (if (%instruction-p gate-form 'matrix-gate)
                   (list 'compressed (third gate-form))
                   gate-form))
             gate-sequence)))
@@ -271,7 +271,7 @@ single-gate sequences unchanged."
          (if pending
            (compress-compressible-gate-sequence pending)
            nil))
-        ((member (caar program) *uncompressible*)
+        ((member (%resolve-instruction (caar program)) *uncompressible*)
          (if pending
            (append (compress-compressible-gate-sequence pending)
                    (cons (car program) (compress-gates (cdr program))))
@@ -288,7 +288,7 @@ into MATRIX-GATE forms."
          (if pending
            (thoroughly-compress-compressible-gate-sequence pending)
            nil))
-        ((member (caar program) *uncompressible*)
+        ((member (%resolve-instruction (caar program)) *uncompressible*)
          (if pending
            (append (thoroughly-compress-compressible-gate-sequence pending)
                    (cons (car program) (thoroughly-compress-gates (cdr program))))

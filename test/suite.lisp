@@ -34,6 +34,8 @@
   :documentation "Oracle gates and their counts.")
 (defsuite branching :parent all
   :documentation "Measurement, branching, HALT and the probabilities of outcomes.")
+(defsuite names :parent all
+  :documentation "Programs written with the symbols of any package.")
 (defsuite algorithms :parent all
   :documentation "Whole quantum algorithms whose results are known.")
 (defsuite compression :parent all
