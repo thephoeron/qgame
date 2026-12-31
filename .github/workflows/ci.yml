@@ -4,17 +4,20 @@
 # the run passes: the others have continue-on-error, so that a failure there shows
 # on that job and doesn't fail the run.
 #
-# It runs when Lisp source, a system definition or the CI itself changes,
-# on a push to master and on a pull request, and whenever it is started by hand.
+# The job for SBCL also runs the examples in the user manual, docs/*.md.
+#
+# It runs when Lisp source, a system definition, the manual or the CI itself
+# changes, on a push to master and on a pull request, and whenever it is
+# started by hand.
 
 name: CI
 
 on:
   push:
     branches: [master]
-    paths: ['**.lisp', '**.asd', '.github/workflows/**', '.github/ci/**']
+    paths: ['**.lisp', '**.asd', 'docs/**.md', '.github/workflows/**', '.github/ci/**']
   pull_request:
-    paths: ['**.lisp', '**.asd', '.github/workflows/**', '.github/ci/**']
+    paths: ['**.lisp', '**.asd', 'docs/**.md', '.github/workflows/**', '.github/ci/**']
   workflow_dispatch:
 
 permissions:
@@ -57,6 +60,10 @@ jobs:
         run: |
           run-lisp .github/ci/run-tests.lisp 2>&1 | tee test.log
           grep -qx 'QGAME-TESTS-PASSED' test.log
+
+      - name: Check the examples in the manual
+        if: matrix.lisp == 'sbcl'
+        run: run-lisp test/tools/check-docs.lisp
 
       - name: Summarize
         if: always()

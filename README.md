@@ -5,6 +5,8 @@
 
 Lee Spector's QGAME: Quantum Gate and Measurement Emulator, a quantum computer simulator
 
+> **QGAME is Lee Spector's work.** It accompanies his book _Automatic Quantum Computer Programming: A Genetic Programming Approach_ (Kluwer Academic Publishers, 2004), which includes its source code as an appendix, and he distributed it from his [QGAME page](http://faculty.hampshire.edu/lspector/qgame.html). This repository is kept as a convenience for its users: it packages his code for ASDF and keeps it running on current Common Lisp implementations.
+
 Unofficial Fork from http://faculty.hampshire.edu/lspector/qgame.html
 
 Updated for ASDF and portable Common Lisp, and tested on eight implementations.
@@ -17,9 +19,9 @@ QGAME (Quantum Gate And Measurement Emulator) is a system, that allows a user to
 
 QGAME is based on the "quantum gate array" model of quantum computation, in which quantum "gates" (represented as square matrices) are applied to a register of qubits (via tensor product formation and matrix multiplication). QGAME always starts with all qubits having the value zero (in the state `|00...0>`), applies a sequence of gates, and returns values about the resulting state. Measurement gates cause the system to branch, following one execution path (with the appropriate quantum state collapse) for each possible value. Final measurements are made across the end-states of all of the resulting branches.
 
-## Documentation
+## User Manual
 
-The documentation is in [docs/index.md](docs/index.md).
+The [QGAME User Manual](https://thephoeron.github.io/qgame/) has a usage guide, a reference entry for each of the 18 instructions a program can use, an API reference, worked examples, and Lee Spector's original notes, word for word. Its sources are in [`docs/`](docs/index.md), and every example in it is checked against QGAME.
 
 ## Usage
 
@@ -48,9 +50,9 @@ The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), from Quick
 (asdf:test-system "qgame")
 ```
 
-They check each gate against its published matrix, the order of the qubits, oracles, measurement and branching against the Born rule, the algorithms of Deutsch and Jozsa, Grover and teleportation, Lee Spector's own examples, programs written in another package, and gate compression. On SBCL they reach every branch of QGAME's code. `test/tools/coverage.lisp` writes the coverage report, and `test/tools/deliberate-breaks.lisp` checks that the tests catch each of a list of deliberate faults.
+They check each gate against its published matrix, the order of the qubits, oracles, measurement and branching against the Born rule, the algorithms of Deutsch and Jozsa, Grover and teleportation, Lee Spector's own examples, programs written in another package, and gate compression. On SBCL they reach every branch of QGAME's code. `test/tools/coverage.lisp` writes the coverage report, `test/tools/deliberate-breaks.lisp` checks that the tests catch each of a list of deliberate faults, and `test/tools/check-docs.lisp` runs the examples in the manual and checks what they give.
 
-GitHub Actions runs them on Linux for every push and pull request that changes Lisp source, a system definition or the CI, each Lisp from its most recent binary release:
+GitHub Actions runs them on Linux for every push and pull request that changes Lisp source, a system definition, the manual or the CI, each Lisp from its most recent binary release, and checks the manual's examples on SBCL:
 
 | Implementation | Version | Result |
 |---|---|---|
@@ -74,4 +76,4 @@ Copyright &copy; 1999&ndash;2026, the Authors and contributors. Released under t
 - Lee Spector, the original author of QGAME
 - ["the Phoeron" Colin J.E. Lupton](https://github.com/thephoeron), maintainer of this fork
 
-The test suite, the CI and the 2026 maintenance were written by Claude (Anthropic), directed by Colin J.E. Lupton.
+The test suite, the CI, the user manual and the 2026 maintenance were written by Claude (Anthropic), directed by Colin J.E. Lupton.
