@@ -122,3 +122,42 @@
                  (printamps qsys))))
     (expect (search "#(" text))
     (expect (vector-close-p (basis-state 1 0) (qgame::amplitudes qsys) 0))))
+
+(defun repeated-gate (prng number-of-qubits)
+  "A form of a gate on two or more qubits, drawn with PRNG, that names one
+qubit twice among NUMBER-OF-QUBITS."
+  (let* ((name (nth (prng-below prng 7) '(cnot swap nand cphase cphase-old oracle limited-oracle)))
+         (count (if (eq name 'nand) 3 2))
+         (qubits (distinct-qubits prng (1- count) number-of-qubits))
+         (twice (nth (prng-below prng (length qubits)) qubits))
+         (qubits (let ((at (prng-below prng (1+ (length qubits)))))
+                   (append (subseq qubits 0 at) (list twice) (subseq qubits at)))))
+    (case name
+      ((cnot swap nand) (cons name qubits))
+      ((cphase cphase-old) (append (list name) qubits (list 0.5d0)))
+      (oracle (list* name (loop repeat (expt 2 (1- count)) collect (prng-below prng 2)) qubits))
+      (limited-oracle (list* name (prng-below prng 3)
+                             (loop repeat (expt 2 (1- count)) collect (prng-below prng 2)) qubits)))))
+
+(deftest repeated-qubits-are-refused
+    (:suite gates :trials 150 :evidence (:max-failure-rate 1/50)
+     :claim "a gate that names one qubit twice signals an error that says so, and leaves the system as it was")
+  (with-factors ((n (integers 3 4)))
+    (let* ((form (draw (make-generator (lambda (prng) (repeated-gate prng n)) "a gate with a repeated qubit")))
+           (amplitudes (draw (state-of n)))
+           (qsys (fresh-system n (copy-seq amplitudes)))
+           (message (handler-case (progn (apply-form qsys form) nil)
+                      (error (condition) (princ-to-string condition)))))
+      (expect (and message (search "more than once" message)) (said form))
+      (expect (vector-close-p amplitudes (qgame::amplitudes qsys) 0) (said form))
+      (expect (= 0 (qgame::oracle-count qsys)) (said form)))))
+
+(deftest repeated-qubits-are-refused-in-programs
+    (:suite gates :claim "a program with a gate that names one qubit twice signals an error, run directly or compressed")
+  (expect-signals error (run-program '((hadamard 0) (cnot 1 1)) 2))
+  (expect-signals error (run-program '((oracle oracle-tt 0 0)) 1 '(0 1)))
+  (let ((qgame::*number-of-qubits* 2))
+    (expect-signals error (qgame::compress-gates '((hadamard 0) (cnot 1 1))))
+    (expect-signals error (qgame::thoroughly-compress-gates '((swap 0 0)))))
+  (let ((qgame::*all-qubits* '(0 0)))
+    (expect-signals error (run-program (list (list 'matrix-gate #2A((1 0) (0 1)) '())) 2))))

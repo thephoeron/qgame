@@ -87,7 +87,9 @@ matrices are implemented as square arrays."
   "Expands the operator matrix gate to a full matrix for operating
 on a system of *number-of-qubits* qubits, with the operator being applied
 to the qubits specified in targets. Written by Lee Spector, 1999.
-Targets reversal added Sept 8, 1999."
+Targets reversal added Sept 8, 1999.  Signals an error when a target is
+named more than once."
+  (%check-distinct-qubits targets)
   (let* ((targets (reverse targets))
          (m-size (expt 2 *number-of-qubits*))
          (m (make-array (list m-size m-size)))

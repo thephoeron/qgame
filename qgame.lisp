@@ -184,8 +184,18 @@ varying the listed qubits, with the right-most qubit varying the fastest."
        (setq column (cdr column)))
    qubits-to-vary))
 
+(defun %check-distinct-qubits (qubits)
+  "Signals an error when a qubit appears more than once in QUBITS, the qubits
+of one gate, since a gate can't act on one qubit as two."
+  (loop for (qubit . later) on qubits
+        when (member qubit later)
+          do (error "QGAME: qubit ~S is named more than once in the qubits ~S of one gate."
+                    qubit qubits)))
+
 (defun apply-operator (qsys operator qubits)
-  "Applies the given matrix-form operator to the given qubits."
+  "Applies the given matrix-form operator to the given qubits.  Signals an
+error, and changes nothing, when a qubit is named more than once."
+  (%check-distinct-qubits qubits)
   (map-qubit-combinations
    qsys
    #'(lambda ()
@@ -264,7 +274,9 @@ given tt-right-column as the right column of its truth table."
 
 (defun oracle (qsys tt-right-column &rest qubits)
   "Applies the oracle operator built from tt-right-column, which
-is the right column of the corresponding truth table."
+is the right column of the corresponding truth table.  Signals an error,
+and changes nothing, when a qubit is named more than once."
+  (%check-distinct-qubits qubits)
   (incf (oracle-count qsys))
   (apply-operator
    qsys
@@ -274,7 +286,10 @@ is the right column of the corresponding truth table."
 (defun limited-oracle (qsys max-calls tt-right-column &rest qubits)
   "If (oracle-count qsys) is less than max-calls then this applies 
 the oracle operator built from tt-right-column, which is the right 
-column of the corresponding truth table. Otherwise this does nothing."
+column of the corresponding truth table. Otherwise this does nothing.
+Either way it signals an error, and changes nothing, when a qubit is named
+more than once."
+  (%check-distinct-qubits qubits)
   (if (< (oracle-count qsys) max-calls)
     (progn (incf (oracle-count qsys))
            (apply-operator
