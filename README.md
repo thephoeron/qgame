@@ -7,7 +7,7 @@ Lee Spector's QGAME: Quantum Gate and Measurement Emulator, a quantum computer s
 
 Unofficial Fork from http://faculty.hampshire.edu/lspector/qgame.html
 
-Updated for ASDF and portable Common Lisp, and tested on seven implementations.
+Updated for ASDF and portable Common Lisp, and tested on eight implementations.
 
 ## Introduction
 
@@ -61,8 +61,9 @@ GitHub Actions runs them on Linux for every push and pull request that changes L
 | Clasp | nightly 3.0.1-432 (Ubuntu 24.04) | passes (60 tests) |
 | CLISP | 2.49.93+ (Ubuntu 24.04) | passes (60 tests) |
 | CMUCL | 21f | passes (60 tests) |
+| LispWorks | 8.1.2, on Windows | passes (60 tests) |
 
-One test, of the documentation of each slot, runs on SBCL only. Only SBCL decides whether a run passes; each implementation shows its own result. On CLISP, a program whose angles are single floats is computed in single floats, since CLISP's float contagion goes to the less precise format by default.
+One test, of the documentation of each slot, runs on SBCL only. Only SBCL decides whether a run passes; each implementation shows its own result. Continuous integration doesn't cover LispWorks, whose tests were run by hand on 2026-12-31. On CLISP, a program whose angles are single floats is computed in single floats, since CLISP's float contagion goes to the less precise format by default.
 
 ## License
 

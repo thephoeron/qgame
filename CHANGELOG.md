@@ -51,3 +51,4 @@ log starts with 1.4.0; the history of Lee Spector's own versions is in
 - A test suite of 61 cl-falsify tests (`qgame/test`), with a coverage script
   and a list of deliberate faults that the tests have to catch.
 - GitHub Actions CI on SBCL, Clozure CL, ECL, ABCL, Clasp, CLISP and CMUCL.
+  The tests also pass on LispWorks 8.1.2 on Windows, run by hand.
