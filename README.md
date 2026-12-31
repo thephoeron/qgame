@@ -5,6 +5,8 @@
 
 Lee Spector's QGAME: Quantum Gate and Measurement Emulator, a quantum computer simulator
 
+> **QGAME is Lee Spector's work.** It accompanies his book _Automatic Quantum Computer Programming: A Genetic Programming Approach_ (Kluwer Academic Publishers, 2004), which includes its source code as an appendix, and he distributed it from his [QGAME page](http://faculty.hampshire.edu/lspector/qgame.html). This repository is kept as a convenience for its users: it packages his code for ASDF and keeps it running on current Common Lisp implementations.
+
 Unofficial Fork from http://faculty.hampshire.edu/lspector/qgame.html
 
 Updated for ASDF and portable Common Lisp, and tested on eight implementations.

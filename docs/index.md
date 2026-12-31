@@ -6,7 +6,12 @@ gates on an ordinary computer and reports with what probability each answer
 would be measured. Spector built it for a genetic programming system, to
 evolve new quantum algorithms, so it runs each program against a list of
 oracles and counts how often the program gets the wrong answer. It serves
-just as well for programs written by hand. This repository packages it for
+just as well for programs written by hand.
+
+QGAME is Lee Spector's work, and accompanies his book _Automatic Quantum
+Computer Programming: A Genetic Programming Approach_ (Kluwer Academic
+Publishers, 2004), which includes its source code as an appendix. This
+repository is kept as a convenience for its users: it packages his code for
 ASDF and keeps it running on today's Common Lisp implementations.
 
 Deutsch's problem asks whether a function from one bit to one bit is constant
