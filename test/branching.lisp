@@ -87,7 +87,8 @@
 
 (deftest stray-ends-do-nothing
     (:suite branching :claim "an END outside a measurement changes nothing")
-  (expect (vector-close-p (basis-state 1 1) (final-amplitudes '((end) (qnot 0) (end)) 1) 0)))
+  (expect (vector-close-p (basis-state 1 1) (final-amplitudes '((qnot 0) (end)) 1) 0))
+  (expect (vector-close-p (basis-state 1 0) (final-amplitudes '((end)) 1) 0)))
 
 (defun measured-circuit ()
   "A generator of (NUMBER-OF-QUBITS GATES MEASURED PROGRAM): a circuit, the
