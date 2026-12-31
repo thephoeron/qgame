@@ -68,9 +68,9 @@ Conventions used on every page:
   `;; prints:` gives a line that it prints; and `;; signals` gives the type
   of the condition that it signals. Blank lines and spacing in what a form
   prints aren't shown.
-- Each page's examples run in order in a fresh image, in a package of their
-  own that uses `common-lisp` and `qgame`, and give what is shown on SBCL
-  2.7.0. Floating-point results can differ in their last digits on other
+- Each page's examples run in order, in a fresh package of their own that
+  uses `common-lisp` and `qgame`, and give what is shown on SBCL 2.7.0. The
+  pages run one after another in one image. Floating-point results can differ in their last digits on other
   implementations. The script `test/tools/check-docs.lisp` runs them all.
 
 ## Authors

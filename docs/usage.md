@@ -64,7 +64,7 @@ all the quantum systems that it leaves."
 A program is a list of forms. Each form names an instruction, then the
 qubits it acts on, numbered from 0, then any parameters, such as an angle. The
 [gate reference](gate-reference.md) lists all 18 instructions. Every system
-starts in the state |00...0&#x27E9;, with all its qubits 0.
+starts in the state &#124;00...0&#x27E9;, with all its qubits 0.
 
 ```lisp
 (amplitudes-after '((hadamard 0)) 1)

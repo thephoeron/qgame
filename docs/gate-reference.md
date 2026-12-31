@@ -8,10 +8,10 @@ what it does, its matrix where it has a fixed form, and an example.
 Each matrix below is the one in QGAME's code. Its rows and columns are in
 binary order of the gate's qubits as the form names them, the first one the
 most significant bit: in `(cnot c t)`, row and column 2 are the state with
-`c` = 1 and `t` = 0. The matrices of the standard gates agree with those in
-Nielsen and Chuang's _Quantum Computation and Quantum Information_ (2000),
-and those of Lee Spector's own gates, SRN, U-THETA, CPHASE-OLD and U2, with
-his [notes](spector-notes.md) and docstrings. The test
+`c` = 1 and `t` = 0. The matrices of QNOT, CNOT, SWAP, HADAMARD and CPHASE
+are the standard ones for those gates, and those of Lee Spector's own gates,
+SRN, U-THETA, CPHASE-OLD and U2, agree with his [notes](spector-notes.md) and
+docstrings. The test
 `gates-agree-with-their-definitions` checks every gate against its matrix, on
 random states and random qubits.
 
@@ -101,8 +101,8 @@ The NOT gate, also called X: it exchanges the amplitudes of qubit `q` being
 
 **Syntax:** `(srn q)`
 
-Spector's square root of NOT. Applied twice, it turns |0&#x27E9; into
-|1&#x27E9;, and |1&#x27E9; into &minus;|0&#x27E9;: NOT, with the sign of one
+Spector's square root of NOT. Applied twice, it turns &#124;0&#x27E9; into
+&#124;1&#x27E9;, and &#124;1&#x27E9; into &minus;&#124;0&#x27E9;: NOT, with the sign of one
 amplitude changed.
 
 ```text
@@ -126,9 +126,9 @@ amplitude changed.
 
 **Syntax:** `(hadamard q)`
 
-The Hadamard gate: it turns |0&#x27E9; into an equal superposition of
-|0&#x27E9; and |1&#x27E9;, and |1&#x27E9; into the same with the sign of
-|1&#x27E9; changed.
+The Hadamard gate: it turns &#124;0&#x27E9; into an equal superposition of
+&#124;0&#x27E9; and &#124;1&#x27E9;, and &#124;1&#x27E9; into the same with the sign of
+&#124;1&#x27E9; changed.
 
 ```text
 | 1/√2   1/√2 |

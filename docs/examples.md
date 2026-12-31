@@ -47,7 +47,7 @@ call it 2<sup>_n_&minus;1</sup>&nbsp;+&nbsp;1 times to tell which; the
 Deutsch&ndash;Jozsa algorithm calls it once. Here _n_ is 2: qubits 2 and 1
 are the inputs, qubit 2 the most significant, and qubit 0 is the output.
 The program puts the inputs into an equal superposition and the output into
-|0&#x27E9;&nbsp;&minus;&nbsp;|1&#x27E9;, calls the oracle once, and undoes the
+&#124;0&#x27E9;&nbsp;&minus;&nbsp;&#124;1&#x27E9;, calls the oracle once, and undoes the
 superposition of the inputs. They then read 0 when the function is constant,
 and something else when it is balanced.
 

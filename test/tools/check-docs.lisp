@@ -14,6 +14,8 @@
 ;;;; with CR LF as with LF.  The script exits with 1 when an example does anything
 ;;;; else.  A block that calls ql:quickload is skipped, since it only loads QGAME,
 ;;;; which the script loads itself with ASDF: QGAME depends on nothing else.
+;;;; A line of prose with a pipe that doesn't start and end with one is wrong too,
+;;;; since Markdown can read it as a row of a table: write a ket's pipe as &#124;.
 
 (require "asdf")
 (push (uiop:getcwd) asdf:*central-registry*)
@@ -44,6 +46,19 @@
              (setf inside nil))
             (inside (push line block))
             ((string= line "```lisp") (setf inside t block '()))))))
+
+(defun stray-pipes (file)
+  "The lines of FILE outside fenced code blocks that have a pipe but aren't
+rows of a table, which start and end with one."
+  (let ((inside nil))
+    (loop for line in (lines-of file)
+          if (starts-with-p "```" line)
+            do (setf inside (not inside))
+          else when (and (not inside)
+                         (find #\| line)
+                         (not (and (starts-with-p "|" line)
+                                   (char= #\| (char line (1- (length line)))))))
+                 collect line)))
 
 (defun starts-with-p (prefix line)
   "True when LINE starts with PREFIX."
@@ -140,6 +155,9 @@ are wrong."
           (incf total count)
           (incf failures (length wrong))
           (format t "~{~&  WRONG: ~A~%~}" wrong))))
+    (dolist (line (stray-pipes file))
+      (incf failures)
+      (format t "~&  WRONG: a pipe outside a table: ~A~%" line))
     (format t "~&~A: ~D forms, ~D wrong~%" (file-namestring file) total failures)
     failures))
 

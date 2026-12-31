@@ -44,7 +44,7 @@ The version of QGAME, a string, as its ASDF system gives it.
 
 A register of qubits with its amplitudes, the program it has yet to run, and
 the record of how it got where it is. `:number-of-qubits` is required.
-Without `:amplitudes`, a new system starts in the state |0...0&#x27E9;, with
+Without `:amplitudes`, a new system starts in the state &#124;0...0&#x27E9;, with
 a vector of 2<sup>_n_</sup> long floats; with them, it starts in the state
 they give, and QGAME changes that vector in place. `:prior-probability`
 defaults to 1, `:oracle-count` to 0, and the rest to the empty list. The
@@ -80,7 +80,7 @@ its NOT:
 **Kind:** function. **Syntax:** `(execute-quantum-program pgm num-qubits &optional oracle-tt)`
 
 Runs the program `pgm` on a new system of `num-qubits` qubits, starting from
-|0...0&#x27E9;, and returns the list of systems it ends in, as `run-qsys`
+&#124;0...0&#x27E9;, and returns the list of systems it ends in, as `run-qsys`
 does. `oracle-tt`, a truth table, replaces the symbol `oracle-tt` in the
 program's `oracle` and `limited-oracle` forms first. The program's
 instructions, and that symbol, can be of any package.
