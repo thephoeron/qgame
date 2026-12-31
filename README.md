@@ -31,12 +31,13 @@ QGAME isn't in Quicklisp. Clone this project into `~/quicklisp/local-projects/`,
 
 QGAME depends on nothing outside Common Lisp. The file `gui.lisp` is Lee Spector's original graphical interface for Macintosh Common Lisp, kept for reference; the system doesn't load it.
 
-The instructions of a quantum program are symbols of the `QGAME` package, so write programs in that package, or with `qgame::` before each instruction's name:
+A program can be written in any package: its instructions match QGAME's by name, unless a symbol has a function of its own, which it then calls.
 
 ```lisp
-(in-package :qgame)
-(execute-quantum-program '((hadamard 0) (cnot 0 1)) 2)
+(qgame:execute-quantum-program '((hadamard 0) (cnot 0 1)) 2)
 ```
+
+A gate that names one qubit twice signals an error and changes nothing.
 
 ## Tests
 
@@ -47,19 +48,19 @@ The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), from Quick
 (asdf:test-system "qgame")
 ```
 
-They check each gate against its published matrix, the order of the qubits, oracles, measurement and branching against the Born rule, the algorithms of Deutsch and Jozsa, Grover and teleportation, Lee Spector's own examples, and gate compression. On SBCL they reach every branch of QGAME's code. `test/tools/coverage.lisp` writes the coverage report, and `test/tools/deliberate-breaks.lisp` checks that the tests catch each of a list of deliberate faults.
+They check each gate against its published matrix, the order of the qubits, oracles, measurement and branching against the Born rule, the algorithms of Deutsch and Jozsa, Grover and teleportation, Lee Spector's own examples, programs written in another package, and gate compression. On SBCL they reach every branch of QGAME's code. `test/tools/coverage.lisp` writes the coverage report, and `test/tools/deliberate-breaks.lisp` checks that the tests catch each of a list of deliberate faults.
 
 GitHub Actions runs them on Linux for every push and pull request that changes Lisp source, a system definition or the CI, each Lisp from its most recent binary release:
 
 | Implementation | Version | Result |
 |---|---|---|
-| SBCL | 2.7.0 | passes (52 tests) |
-| Clozure CL | 1.14 | passes (51 tests) |
-| ECL | 21.2.1 (Ubuntu 24.04) | passes (51 tests) |
-| ABCL | 1.9.2 | passes (51 tests) |
-| Clasp | nightly 3.0.1-432 (Ubuntu 24.04) | passes (51 tests) |
-| CLISP | 2.49.93+ (Ubuntu 24.04) | passes (51 tests) |
-| CMUCL | 21f | passes (51 tests) |
+| SBCL | 2.7.0 | passes (61 tests) |
+| Clozure CL | 1.14 | passes (60 tests) |
+| ECL | 21.2.1 (Ubuntu 24.04) | passes (60 tests) |
+| ABCL | 1.9.2 | passes (60 tests) |
+| Clasp | nightly 3.0.1-432 (Ubuntu 24.04) | passes (60 tests) |
+| CLISP | 2.49.93+ (Ubuntu 24.04) | passes (60 tests) |
+| CMUCL | 21f | passes (60 tests) |
 
 One test, of the documentation of each slot, runs on SBCL only. Only SBCL decides whether a run passes; each implementation shows its own result. On CLISP, a program whose angles are single floats is computed in single floats, since CLISP's float contagion goes to the less precise format by default.
 

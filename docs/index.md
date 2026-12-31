@@ -166,11 +166,15 @@ QUBITS, PACKAGES AND PRECISION
 
 Qubit k is bit k of an amplitude's index, so qubit 0 is the least significant
 bit. A gate that takes several qubits treats the first one named as the most
-significant bit of its own matrix: in (CNOT 1 0), qubit 1 is the control.
+significant bit of its own matrix: in (CNOT 1 0), qubit 1 is the control. A
+gate that names one qubit twice, such as (CNOT 0 0), signals an error and
+changes nothing; so does compressing one.
 
-The instructions of a program, and the symbol ORACLE-TT, are symbols of the
-QGAME package, so write programs in that package or with QGAME:: before each
-name.
+A program can be written in any package. Its instructions, MEASURE, END and
+HALT, and the ORACLE-TT of its ORACLE and LIMITED-ORACLE forms, match QGAME's
+by name. A symbol that has a function of its own is the exception: it calls
+that function, with its arguments as they are, so that a program can still
+use gates of its own.
 
 Give gates long floats for their angles, as Spector's own notes advise, to
 avoid rounding errors. On CLISP, whose float contagion goes to the less
@@ -197,9 +201,8 @@ number of qubits first.
   QGAME::*ALL-QUBITS* when a program has bound that variable.
 
 ```lisp
-(in-package :qgame)
-(let ((*number-of-qubits* 2))
-  (compress-gates '((hadamard 0) (cnot 0 1) (measure 1) (end) (end))))
+(let ((qgame::*number-of-qubits* 2))
+  (qgame::compress-gates '((hadamard 0) (cnot 0 1) (measure 1) (end) (end))))
 ```
 
 
